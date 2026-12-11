@@ -62,9 +62,8 @@ export interface SanityToilets {
 
 export interface SanityAtmosphere {
   lighting?: 'bright' | 'dim' | 'natural' | 'mixed'
-  noiseLevel?: 'silent' | 'quiet' | 'moderate' | 'lively' | 'loud'
   music?: SanityMusic
-  vibe?: string[]
+  vibe?: string | string[]
   vibeNotes?: string
   interiorDescription?: string
   indoorSeating?: number
@@ -90,7 +89,7 @@ export interface SanityPlugSockets {
 }
 
 export interface SanityLaptopPolicy {
-  allowed?: 'yes' | 'no' | 'restricted' | 'unclear'
+  allowed?: 'allowed' | 'allowed-with-restrictions' | 'not-allowed'
   notes?: string
 }
 
@@ -99,6 +98,7 @@ export interface SanityWorkingFacilities {
   plugSockets?: SanityPlugSockets
   laptopPolicy?: SanityLaptopPolicy
   laptopFriendlyHeight?: boolean
+  noiseLevel?: 'silent' | 'quiet' | 'moderate' | 'lively' | 'loud'
 }
 
 // Menu sub-types
@@ -162,6 +162,7 @@ export interface SanityCafe {
   phone?: string
   phoneNumber?: string
   email?: string
+  website?: string
   instagram?: string
   facebook?: string
   openingHours?: string[]
@@ -239,6 +240,8 @@ export interface BlogPost {
   phone?: string
   email?: string
   website?: string
+  instagram?: string
+  facebook?: string
   openingHours?: string[]
   geo?: { lat: number; lng: number }
   images?: string[]

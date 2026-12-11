@@ -4,7 +4,7 @@ import PostHogLayout from '../../layouts/PostHogLayout.astro';
 import RatingsChart from '../../components/RatingsChart.astro';
 import { getAllBlogSlugs, getBlogPostBySlug } from '../../lib/sanity-utils';
 import { toHTML } from '@portabletext/to-html';
-import { Leaf, Wheat, Laptop, Coffee, Salad, Croissant, MapPin, Phone, Mail, Instagram, Facebook, CakeSlice, CupSoda, Tag, ChefHat, Sparkles, Waves, Wifi, Plug, Monitor, Clock, Palette, Music } from 'lucide-astro';
+import { Leaf, Wheat, Laptop, Coffee, Salad, Croissant, MapPin, Phone, Mail, Globe, Instagram, Facebook, CakeSlice, CupSoda, Tag, ChefHat, Sparkles, Waves, Wifi, Plug, Monitor, Clock, Palette, Music, Volume2 } from 'lucide-astro';
 
 export async function getStaticPaths() {
 	const slugs = await getAllBlogSlugs();
@@ -26,26 +26,10 @@ if (!post) {
 
 const contentHtml = post.content ? toHTML(post.content) : '';
 
-const vibeLabelMap: Record<string, string> = {
-	'arabic': 'Arabic', 'bohemian': 'Bohemian', 'bright': 'Bright', 'bustling': 'Bustling',
-	'business': 'Business', 'calm': 'Calm', 'chain-like': 'Chain-like', 'charming': 'Charming',
-	'cheesy': 'Cheesy', 'classy': 'Classy', 'cold': 'Cold', 'contemporary': 'Contemporary',
-	'corporate': 'Corporate', 'cosy': 'Cosy', 'counter-culture': 'Counter-culture', 'cramped': 'Cramped',
-	'decadent': 'Decadent', 'drab': 'Drab', 'formal': 'Formal', 'generic': 'Generic',
-	'heartwarming': 'Heartwarming', 'hip': 'Hip', 'hipster': 'Hipster', 'homely': 'Homely',
-	'industrial': 'Industrial', 'inoffensive': 'Inoffensive', 'intellectual': 'Intellectual',
-	'international': 'International', 'jazz-lounge': 'Jazz-lounge', 'laid-back': 'Laid-back',
-	'living-room': 'Living-room', 'low-key': 'Low-key', 'messy': 'Messy', 'minimal': 'Minimal',
-	'modern': 'Modern', 'natural': 'Natural', 'neutral': 'Neutral', 'novel': 'Novel',
-	'opulent': 'Opulent', 'plush': 'Plush', 'post-modern': 'Post-modern', 'quaint': 'Quaint',
-	'quirky': 'Quirky', 'quiet': 'Quiet', 'radiant': 'Radiant', 'relaxed': 'Relaxed',
-	'restaurant-like': 'Restaurant-like', 'scandinavian-minimalism': 'Scandinavian', 'smoky': 'Smoky',
-	'soulless': 'Soulless', 'spacious': 'Spacious', 'suburban': 'Suburban', 'tasteful': 'Tasteful',
-	'turkish': 'Turkish', 'warm': 'Warm'
-};
-
 const foodLabelMap: Record<string, string> = {
-	'pastries': 'Pastries', 'breakfast': 'Breakfast', 'brunch': 'Brunch', 'dinner': 'Dinner'
+	'pastries': 'Pastries', 'cakes': 'Cakes', 'breakfast': 'Breakfast', 'brunch': 'Brunch',
+	'lunch': 'Lunch', 'dinner': 'Dinner', 'salad': 'Salad', 'sandwiches': 'Sandwiches',
+	'soup': 'Soup', 'bowls': 'Bowls', 'snacks': 'Snacks', 'toast-bagels': 'Toast / Bagels'
 };
 
 const drinksLabelMap: Record<string, string> = {
@@ -67,7 +51,7 @@ const musicGenres = post.atmosphere?.music?.genre
 const hasAtmosphere = post.atmosphere && (
 	post.atmosphere.seatingComfort || post.atmosphere.seatingTypes?.length ||
 	post.atmosphere.tableSize || post.atmosphere.indoorSeating || post.atmosphere.outdoorSeating ||
-	post.atmosphere.spaceNotes || post.atmosphere.noiseLevel ||
+	post.atmosphere.spaceNotes ||
 	hasMusic || post.atmosphere.interiorDescription ||
 	post.styleKeywords?.length
 );
@@ -79,7 +63,7 @@ const hasRatingComments = post.veganComment || post.glutenFreeComment || post.wo
 	post.cakesAndPastriesComment || post.drinksComment;
 
 const hasWorkabilityFacilities = post.workingFacilities && (
-	post.workingFacilities.wifi || post.workingFacilities.plugSockets || post.workingFacilities.laptopPolicy
+	post.workingFacilities.wifi || post.workingFacilities.plugSockets || post.workingFacilities.laptopPolicy || post.workingFacilities.noiseLevel
 );
 
 const hasWorkabilityContent = post.workability || hasWorkabilityFacilities;
@@ -97,14 +81,14 @@ const hasWorkabilityContent = post.workability || hasWorkabilityFacilities;
 	<div class="review-content">
 		<RatingsChart post={post} />
 
-		{(post.atmosphere?.vibe?.length || post.food?.length || post.drinksTags?.length || post.facilities?.length) && (
+		{(post.atmosphere?.vibe || post.food?.length || post.drinksTags?.length || post.facilities?.length) && (
 			<section class="tag-section">
-				{post.atmosphere?.vibe && post.atmosphere.vibe.length > 0 && (
+				{post.atmosphere?.vibe && (
 					<div class="tag-group">
 						<div class="tag-group-label"><Waves size={16} /> Vibe</div>
 						<div class="tag-chips">
-							{post.atmosphere.vibe.map(v => (
-								<span class="tag-chip vibe-chip">{vibeLabelMap[v] || v}</span>
+							{(Array.isArray(post.atmosphere.vibe) ? post.atmosphere.vibe : post.atmosphere.vibe.split(',').map(v => v.trim()).filter(Boolean)).map(v => (
+								<span class="tag-chip vibe-chip">{v}</span>
 							))}
 						</div>
 					</div>
@@ -199,6 +183,14 @@ const hasWorkabilityContent = post.workability || hasWorkabilityFacilities;
 										<h4><Monitor size={16} /> Laptop Policy</h4>
 										<div class="facility-details">
 											<span>{post.workingFacilities!.laptopPolicy.allowed}</span>
+										</div>
+									</div>
+								)}
+								{post.workingFacilities!.noiseLevel && (
+									<div class="facility-item">
+										<h4><Volume2 size={16} /> Noise Level</h4>
+										<div class="facility-details">
+											<span>{post.workingFacilities!.noiseLevel}</span>
 										</div>
 									</div>
 								)}
@@ -346,13 +338,10 @@ const hasWorkabilityContent = post.workability || hasWorkabilityFacilities;
 				)}
 
 				{/* Ambiance & Comfort */}
-				{(post.atmosphere!.noiseLevel || post.atmosphere!.seatingTypes?.length || post.atmosphere!.seatingComfort) && (
+				{(post.atmosphere!.seatingTypes?.length || post.atmosphere!.seatingComfort) && (
 					<section class="info-section ambiance-section">
 						<h2>Ambiance &amp; Comfort</h2>
 						<div class="info-grid">
-							{post.atmosphere!.noiseLevel && (
-								<div class="info-item"><span class="info-label">Noise Level</span><span class="info-value">{post.atmosphere!.noiseLevel}</span></div>
-							)}
 							{post.atmosphere!.seatingTypes && post.atmosphere!.seatingTypes.length > 0 && (
 								<div class="info-item"><span class="info-label">Seating Types</span><span class="info-value">{post.atmosphere!.seatingTypes.join(', ')}</span></div>
 							)}
@@ -365,7 +354,7 @@ const hasWorkabilityContent = post.workability || hasWorkabilityFacilities;
 			</>
 		)}
 
-		{(post.address || post.phone || post.website || post.email || (post.openingHours && post.openingHours.length > 0)) && (
+		{(post.address || post.phone || post.website || post.instagram || post.facebook || post.email || (post.openingHours && post.openingHours.length > 0)) && (
 			<section class="contact-section">
 				<h2>Location &amp; Contact</h2>
 				
@@ -401,8 +390,20 @@ const hasWorkabilityContent = post.workability || hasWorkabilityFacilities;
 					)}
 					{post.website && (
 						<div class="contact-item">
-							{post.website.includes('instagram') ? <Instagram size={20} /> : <Facebook size={20} />}
-							<a href={post.website} target="_blank" rel="noopener noreferrer">Visit</a>
+							<Globe size={20} />
+							<a href={post.website} target="_blank" rel="noopener noreferrer">Visit website</a>
+						</div>
+					)}
+					{post.instagram && (
+						<div class="contact-item">
+							<Instagram size={20} />
+							<a href={post.instagram.startsWith('http') ? post.instagram : `https://instagram.com/${post.instagram.replace('@', '')}`} target="_blank" rel="noopener noreferrer">Instagram</a>
+						</div>
+					)}
+					{post.facebook && (
+						<div class="contact-item">
+							<Facebook size={20} />
+							<a href={post.facebook.startsWith('http') ? post.facebook : `https://facebook.com/${post.facebook}`} target="_blank" rel="noopener noreferrer">Facebook</a>
 						</div>
 					)}
 				</div>

@@ -52,7 +52,8 @@ export const cafesQuery = `*[_type == "cafe"] | order(_updatedAt desc) {
   drinksRating,
   food,
   drinks,
-  facilities
+  facilities,
+  website
 }`
 
 export const cafeQuery = `*[_type == "cafe" && slug.current == $slug][0] {
@@ -99,13 +100,13 @@ export const cafeQuery = `*[_type == "cafe" && slug.current == $slug][0] {
   phoneNumber,
   openingHours,
   email,
+  website,
   instagram,
   facebook,
   specialty,
   visits,
   atmosphere {
     lighting,
-    noiseLevel,
     music {
       volume,
       genre,
@@ -142,7 +143,8 @@ export const cafeQuery = `*[_type == "cafe" && slug.current == $slug][0] {
       allowed,
       notes
     },
-    laptopFriendlyHeight
+    laptopFriendlyHeight,
+    noiseLevel
   },
   toilets {
     available,

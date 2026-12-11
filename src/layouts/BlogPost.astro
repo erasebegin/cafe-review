@@ -70,6 +70,13 @@ const itemReviewed: Record<string, unknown> = {
 			longitude: post.geo.lng,
 		},
 	}),
+	...(post?.website || post?.instagram || post?.facebook ? {
+		sameAs: [
+			post?.website,
+			post?.instagram,
+			post?.facebook,
+		].filter(Boolean),
+	} : {}),
 };
 
 const reviewJsonLd: Record<string, unknown> = {

@@ -56,7 +56,9 @@ function transformCafeToBlogPost(cafe: SanityCafe): BlogPost {
     // Accept either to avoid breaking existing data.
     phone: cafe.phone || cafe.phoneNumber,
     email: cafe.email,
-    website: cafe.instagram || cafe.facebook,
+    website: cafe.website,
+    instagram: cafe.instagram,
+    facebook: cafe.facebook,
     openingHours: cafe.openingHours,
     geo: cafe.geoLocation,
     images: cafe.gallery?.filter(img => img && img.asset).map(img => urlFor(img).width(800).height(600).auto('format').url()) || [],
